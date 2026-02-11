@@ -10,6 +10,15 @@ import { RxHamburgerMenu } from "react-icons/rx"
 import { cn } from "@/lib/utils"
 
 import { Button } from "./ui/button"
+import { Input } from "./ui/input"
+import { Textarea } from "./ui/textarea"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select"
 import {
   Drawer,
   DrawerContent,
@@ -17,6 +26,7 @@ import {
   DrawerHeader,
   DrawerTrigger,
 } from "./ui/drawer"
+import { useToast } from "@/hooks/use-toast"
 
 const coords_locations = [
   {
@@ -29,7 +39,7 @@ const coords_locations = [
       left: 220,
       top: 87,
     },
-  }, // Yadgiri
+  },
   {
     name: "Haveri",
     lg: {
@@ -40,7 +50,7 @@ const coords_locations = [
       left: 117,
       top: 232,
     },
-  }, // Haveri
+  },
   {
     name: "Chitradurga",
     lg: {
@@ -51,7 +61,7 @@ const coords_locations = [
       left: 190,
       top: 280,
     },
-  }, // Chitradurga
+  },
   {
     name: "Bangalore Urban",
     lg: {
@@ -62,7 +72,7 @@ const coords_locations = [
       left: 278,
       top: 370,
     },
-  }, // Bangalore Urban
+  },
   {
     name: "Bangalore Rural",
     lg: {
@@ -73,7 +83,7 @@ const coords_locations = [
       left: 255,
       top: 350,
     },
-  }, // Bangalore Rural
+  },
 ]
 
 const getMarginFromLocationName = (name: string) => {
@@ -98,58 +108,81 @@ shuffleArray(coords_locations)
 const plans = [
   {
     name: "Classic Plan",
-    price: "₹99,000",
+    price: "₹1,49,000",
     features: [
-      "Karunaada special tea powder kit (9 varieties of tea powder)",
-      "Tea preparation vessel and 3feet stove",
+      "Karunaada special tea powder kit (9 varieties of tea powder) worth 40k business return",
+      "3D name board (size 3*8)",
       "5 days training for 2 members",
       "Brass tea kettle 6ltr and mini burner",
       "1 box tea glass cup (100pc)",
       "2 t-shirts",
       "Shop setup plan",
-      "Franchise fees",
-      "10 users included",
-      "2GB of storage",
-      "Email support",
-      "Help center access",
+      "Transport extra",
     ],
   },
   {
     name: "Platinum Plan",
     price: "₹4,49,000",
     features: [
-      "Karunaada special tea powder kit (9 varieties tea powder)",
-      "5 kg coffee powder",
-      "6 t-shirts",
-      "5 days training for 4 members",
+      "Karunaada special tea powder kit (9 varieties tea powder) worth 60k business return",
+      "4 t-shirts",
+      "5 days training for 2 members",
       "3D name board (3*10)",
       "3D logo and menu",
       "Branded double door fridge",
-      "Oven, french fries machine double, Sujatha mixer",
-      "Coffee filter machine",
-      "Canopy",
-      "Shop setup up to 150 area square meter",
+      "Sujatha mixer grinder",
+      "Shop setup up to 100 area square feet",
       "PVC for wall and for seal wall",
-      "Stainless steel tea counter with milk hot case with electric and burner (2*3)",
-      "Stainless steel Biscuit display counter with hot case (2*3)",
+      "Stainless steel tea counter (2*3)",
+      "Stainless steel biscuit display counter with hot case (2*3)",
       "Stainless steel pickup counter with two shelf",
       "Tea kettle and one mini burner",
       "Tea preparation brass vessel and 3 feet single burner",
       "Kitchen items",
-      "Stainless steel square tea cup stand",
-      "1 box tea glass cups (144pc)",
-      "Packing material",
+      "1 box tea glass cups (100pc)",
       "Sitting stool (10pc)",
-      "Sitting 4 seater 2 table",
-      "Water purifier",
-      "Electric stove",
       "Government certified certificate",
-      "20 users included",
-      "5GB of storage",
-      "Email support",
-      "Help center access",
-      "Phone support",
-      "Community access",
+      "Transport extra",
+    ],
+  },
+  {
+    name: "Diamond Plan",
+    price: "₹7,50,000",
+    features: [
+      "Karunaada special tea powder kit (9 varieties tea powder) 20kg worth 90k business return",
+      "10 kg coffee powder",
+      "Essence items and mocktails",
+      "6 t-shirts",
+      "5 days training for 2 members",
+      "3D name board (3*12)",
+      "LED running light menu",
+      "ACP canopy frames",
+      "3D logo",
+      "LED menu",
+      "Branded double door fridge",
+      "Oven",
+      "French fries machine",
+      "Sujatha mixer grinder with jar",
+      "Coffee filter machine",
+      "Shop setup up to 150 area square meter",
+      "PVC for wall and for seal wall",
+      "Stainless steel tea counter with milk hot case with electric and burner (2*3)",
+      "Stainless steel biscuit display counter with hot case (2*3)",
+      "Stainless steel pickup counter with two shelf (2*5)",
+      "Stainless steel standing tea stand",
+      "Brass tea kettle and one mini burner",
+      "Tea preparation brass vessel and 2.5 feet single burner",
+      "Kitchen items with all equipments",
+      "Stainless steel square tea cup stand with electric warmer",
+      "1 box tea glass cups (144pc)",
+      "Packing material (Parcel cover, paper cups, parcel plates, etc)",
+      "Sitting stool (10pc)",
+      "Sitting 4 seater",
+      "Electric stove",
+      "Water purifier",
+      "Two CC camera and router",
+      "Government certified certificate",
+      "Transport extra",
     ],
   },
 ]
@@ -182,7 +215,6 @@ const scaleUpVariants = {
   },
   animate: (index: number) => ({
     opacity: 1,
-
     transform: "scale(1)",
     transformOrigin: "bottom",
     transition: {
@@ -199,8 +231,40 @@ function shuffleArray(array: any[]) {
   }
 }
 
+const budgetOptions = [
+  "Under ₹2 Lakhs",
+  "₹2-5 Lakhs",
+  "₹5-10 Lakhs",
+  "Above ₹10 Lakhs",
+]
+
+const stateOptions = [
+  "Andhra Pradesh",
+  "Karnataka",
+  "Kerala",
+  "Tamil Nadu",
+  "Telangana",
+  "Maharashtra",
+  "Gujarat",
+  "Rajasthan",
+  "Delhi",
+  "Other",
+]
+
 export default function LandingPage() {
   const [isScreenSizeSmall, setIsScreenSizeSmall] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { toast } = useToast()
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    city: "",
+    state: "",
+    pinCode: "",
+    budget: "",
+    message: "",
+  })
 
   useEffect(() => {
     window.addEventListener("resize", () => {
@@ -213,6 +277,71 @@ export default function LandingPage() {
       })
     }
   }, [])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        toast({
+          title: "Success!",
+          description:
+            "Thank you for your interest! We'll get back to you within 24 hours.",
+          variant: "default",
+        })
+
+        // Reset form
+        setFormData({
+          name: "",
+          phone: "",
+          email: "",
+          city: "",
+          state: "",
+          pinCode: "",
+          budget: "",
+          message: "",
+        })
+      } else {
+        toast({
+          title: "Error",
+          description:
+            data.error || "Something went wrong. Please try again later.",
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error)
+      toast({
+        title: "Error",
+        description: "Failed to submit form. Please try again later.",
+        variant: "destructive",
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }))
+  }
+
   return (
     <div className="w-full">
       <header className="sticky top-0 z-50 flex items-center justify-between bg-background/90 p-4 shadow-xl shadow-black/[0.01] backdrop-blur">
@@ -381,21 +510,6 @@ export default function LandingPage() {
           <h1 className=" text-left text-4xl font-extrabold tracking-tighter md:text-5xl lg:text-6xl">
             Serving In:
           </h1>
-          {/* <div className="flex flex-col items-start justify-start gap-4">
-            {outlets.map((outlet, index) => (
-              <div
-                key={index}
-                className="flex flex-col items-start justify-start gap-2"
-              >
-                <h2 className="text-balance text-2xl font-extrabold tracking-tighter lg:text-3xl xl:block">
-                  {outlet.name}
-                </h2>
-                <h2 className="text-balance text-xl font-bold tracking-tighter lg:text-2xl xl:block">
-                  {outlet.number} {outlet.number > 1 ? "Outlets" : "Outlet"}
-                </h2>
-              </div>
-            ))}
-          </div> */}
         </div>
         <div className="scale-100 sm:scale-[80%]">
           <div className="relative mt-8">
@@ -426,19 +540,9 @@ export default function LandingPage() {
                       src="/pin2.svg"
                       alt="Pin"
                       width={100}
-                      // height={100}
                       className={` size-12 select-none sm:size-16 `}
                       draggable={false}
                     />
-                    {/* <p
-                      className={cn(
-                        `text-balance text-sm font-semibold tracking-tighter text-[#e13a49] lg:text-base xl:block`,
-                        name !== "Bangalore Rural" &&
-                          getMarginFromLocationName(name)
-                      )}
-                    >
-                      {name}
-                    </p> */}
                   </div>
                 )
               })}
@@ -673,17 +777,22 @@ export default function LandingPage() {
         className="flex flex-col items-center bg-gray-100 px-4 py-24 lg:px-8"
       >
         <h2 className="text-balance text-center text-3xl font-extrabold tracking-tighter md:text-4xl lg:text-5xl xl:text-6xl">
-          Get Started Today
+          Choose Your Franchise Plan
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-pretty text-center text-foreground/80">
-          Become a franchise member and enjoy the benefits of our plan options.
+          Become a franchise member and enjoy the benefits of our comprehensive
+          plan options.
         </p>
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start md:gap-8">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-8">
             {plans.map((plan, index) => (
               <div
                 key={index}
-                className={`rounded-2xl border-2 ${index === 1 ? "border-red-600 ring-1 ring-red-600 sm:order-last" : "border-gray-300"} p-6 shadow-sm sm:px-8 lg:p-12`}
+                className={`rounded-2xl border-2 ${
+                  index === 1
+                    ? "border-red-600 ring-1 ring-red-600 lg:scale-105"
+                    : "border-gray-300"
+                } p-6 shadow-sm sm:px-8 lg:p-12 transition-transform hover:scale-105`}
               >
                 <div className="text-center">
                   <h2 className="text-lg font-medium text-gray-900">
@@ -698,14 +807,14 @@ export default function LandingPage() {
                 </div>
                 <ul className="mt-6 space-y-2">
                   {plan.features.map((feature, featureIndex) => (
-                    <li key={featureIndex} className="flex items-center gap-2">
+                    <li key={featureIndex} className="flex items-start gap-2">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
                         strokeWidth="1.5"
                         stroke="currentColor"
-                        className="size-5 min-h-5 min-w-5 text-red-700"
+                        className="size-5 min-h-5 min-w-5 text-red-700 mt-0.5"
                       >
                         <path
                           strokeLinecap="round"
@@ -713,10 +822,21 @@ export default function LandingPage() {
                           d="M4.5 12.75l6 6 9-13.5"
                         />
                       </svg>
-                      <span className="text-gray-700">{feature}</span>
+                      <span className="text-gray-700 text-sm">{feature}</span>
                     </li>
                   ))}
                 </ul>
+                <Button
+                  size={"lg"}
+                  className="mt-8 w-full h-12 bg-[#da2a1c] text-white hover:bg-[#da2a1c]/90"
+                  onClick={() => {
+                    document
+                      .getElementById("contact")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }}
+                >
+                  Get Started
+                </Button>
               </div>
             ))}
           </div>
@@ -725,19 +845,216 @@ export default function LandingPage() {
 
       <section
         id="contact"
-        className="flex flex-col items-center bg-gray-200/50 px-4 py-24 lg:px-8"
+        className="flex flex-col items-center bg-white px-4 py-24 lg:px-8"
       >
         <h2 className="text-balance text-center text-3xl font-extrabold tracking-tighter md:text-4xl lg:text-5xl xl:text-6xl">
-          Let&apos;s Brew a Connection
+          Ready to Brew Up Success?
         </h2>
         <p className="mx-auto mt-4 max-w-4xl text-center text-foreground/80">
           We&apos;d love to hear from you! Whether you&apos;re curious about our
           menu, interested in franchise opportunities, or just want to chat
-          about your favorite brew, we&apos;re here to help. Visit us at our
-          Bengaluru café or reach out online. Together, let&apos;s create
-          something special.
+          about your favorite brew, we&apos;re here to help. Fill out the form
+          below and let&apos;s create something special together.
         </p>
+
+        <div className="mx-auto mt-12 w-full max-w-4xl">
+          <div className="rounded-3xl border-4 border-black bg-[#f5f0e8] p-8 shadow-lg md:p-12">
+            <div className="mb-8 rounded-2xl bg-[#7d9b7e] p-6 text-center">
+              <h3 className="text-2xl font-bold text-white md:text-3xl">
+                READY TO BREW UP SUCCESS WITH KARUNAADA?
+              </h3>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div>
+                <label
+                  htmlFor="name"
+                  className="mb-2 block text-lg font-semibold"
+                >
+                  Your Name*
+                </label>
+                <Input
+                  id="name"
+                  name="name"
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  className="h-12 border-2 border-gray-300 bg-white"
+                  placeholder="Enter your name"
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="phone"
+                  className="mb-2 block text-lg font-semibold"
+                >
+                  Phone Number*
+                </label>
+                <Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                  className="h-12 border-2 border-gray-300 bg-white"
+                  placeholder="Enter your phone number"
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-lg font-semibold"
+                >
+                  Your Email*
+                </label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  className="h-12 border-2 border-gray-300 bg-white"
+                  placeholder="Enter your email"
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="city"
+                  className="mb-2 block text-lg font-semibold"
+                >
+                  Your City*
+                </label>
+                <Input
+                  id="city"
+                  name="city"
+                  type="text"
+                  required
+                  value={formData.city}
+                  onChange={handleInputChange}
+                  className="h-12 border-2 border-gray-300 bg-white"
+                  placeholder="Enter your city"
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="state"
+                  className="mb-2 block text-lg font-semibold"
+                >
+                  Your State*
+                </label>
+                <Select
+                  name="state"
+                  required
+                  value={formData.state}
+                  onValueChange={(value) =>
+                    setFormData((prev) => ({ ...prev, state: value }))
+                  }
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger className="h-12 border-2 border-gray-300 bg-white">
+                    <SelectValue placeholder="Please select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {stateOptions.map((state) => (
+                      <SelectItem key={state} value={state}>
+                        {state}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="pinCode"
+                  className="mb-2 block text-lg font-semibold"
+                >
+                  Pin Code*
+                </label>
+                <Input
+                  id="pinCode"
+                  name="pinCode"
+                  type="text"
+                  required
+                  value={formData.pinCode}
+                  onChange={handleInputChange}
+                  className="h-12 border-2 border-gray-300 bg-white"
+                  placeholder="Enter your pin code"
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="budget"
+                  className="mb-2 block text-lg font-semibold"
+                >
+                  Your Budget*
+                </label>
+                <Select
+                  name="budget"
+                  required
+                  value={formData.budget}
+                  onValueChange={(value) =>
+                    setFormData((prev) => ({ ...prev, budget: value }))
+                  }
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger className="h-12 border-2 border-gray-300 bg-white">
+                    <SelectValue placeholder="Please Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {budgetOptions.map((budget) => (
+                      <SelectItem key={budget} value={budget}>
+                        {budget}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="message"
+                  className="mb-2 block text-lg font-semibold"
+                >
+                  Your Message
+                </label>
+                <Textarea
+                  id="message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleInputChange}
+                  className="min-h-[120px] border-2 border-gray-300 bg-white"
+                  placeholder="Tell us about your franchise plans..."
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <Button
+                type="submit"
+                size={"lg"}
+                disabled={isSubmitting}
+                className="w-full h-14 text-xl bg-[#da2a1c] hover:bg-[#da2a1c]/90 text-white font-bold disabled:opacity-50"
+              >
+                {isSubmitting ? "SUBMITTING..." : "SUBMIT NOW"}
+              </Button>
+            </form>
+          </div>
+        </div>
       </section>
+
       <footer className="bg-black px-4 py-8 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <Image
